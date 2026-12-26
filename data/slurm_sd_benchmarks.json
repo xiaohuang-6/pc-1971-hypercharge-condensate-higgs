@@ -1,0 +1,62 @@
+{
+  "solver": "sd_hypercharge.cpp (C++17, composite trapezoidal in ln(k^2), O(N) prefix/suffix)",
+  "miransky_ladder_qed": [
+    {"alpha_over_ac": 1.05, "alpha": 1.09955742876, "sigma0_over_LUV": 4.41646504163e-06, "miransky_exp": 7.91267725311e-07, "log_inv_sigma0_minus_pi_over_omega": -1.719458516, "condensate_over_LUV3": 7.55137774507e-11, "d_higgs_m2_over_sigma02": 3.90872105, "d_higgs_m2_const_over_sigma02": 48.32067866, "ward_uv_rel_err": 0.000736183, "residual": 9.98074e-13, "iters": 14827, "converged": true},
+    {"alpha_over_ac": 1.1, "alpha": 1.15191730632, "sigma0_over_LUV": 0.000264294171727, "miransky_exp": 4.84688969474e-05, "log_inv_sigma0_minus_pi_over_omega": -1.696140477, "condensate_over_LUV3": 2.52210113214e-07, "d_higgs_m2_over_sigma02": 3.737908272, "d_higgs_m2_const_over_sigma02": 31.95379136, "ward_uv_rel_err": 0.000684464, "residual": 9.92541e-13, "iters": 5612, "converged": true},
+    {"alpha_over_ac": 1.15, "alpha": 1.20427718388, "sigma0_over_LUV": 0.00161198123305, "miransky_exp": 0.000300051223781, "log_inv_sigma0_minus_pi_over_omega": -1.681266075, "condensate_over_LUV3": 8.77681332338e-06, "d_higgs_m2_over_sigma02": 3.582043622, "d_higgs_m2_const_over_sigma02": 24.72117291, "ward_uv_rel_err": 0.000632776, "residual": 9.879e-13, "iters": 3214, "converged": true},
+    {"alpha_over_ac": 1.25, "alpha": 1.308996939, "sigma0_over_LUV": 0.00979443368255, "miransky_exp": 0.00186744273171, "log_inv_sigma0_minus_pi_over_omega": -1.657244261, "condensate_over_LUV3": 0.000285859407552, "d_higgs_m2_over_sigma02": 3.307872705, "d_higgs_m2_const_over_sigma02": 17.50405208, "ward_uv_rel_err": 0.000529495, "residual": 9.70049e-13, "iters": 1622, "converged": true},
+    {"alpha_over_ac": 1.5, "alpha": 1.57079632679, "sigma0_over_LUV": 0.058885142172, "miransky_exp": 0.0117619805314, "log_inv_sigma0_minus_pi_over_omega": -1.610716463, "condensate_over_LUV3": 0.00784871973384, "d_higgs_m2_over_sigma02": 2.781000962, "d_higgs_m2_const_over_sigma02": 10.33904877, "ward_uv_rel_err": 0.000271886, "residual": 9.24791e-13, "iters": 671, "converged": true},
+    {"alpha_over_ac": 2, "alpha": 2.09439510239, "sigma0_over_LUV": 0.203224808713, "miransky_exp": 0.0432139182638, "log_inv_sigma0_minus_pi_over_omega": -1.548150173, "condensate_over_LUV3": 0.0604056690938, "d_higgs_m2_over_sigma02": 2.107601427, "d_higgs_m2_const_over_sigma02": 5.494420851, "ward_uv_rel_err": 0.000234885, "residual": 8.94025e-13, "iters": 296, "converged": true}
+  ],
+  "crossover_subcritical_hardy": [
+    {"alpha_star_over_ac": 0.5, "linear_rho": 0.45947882872, "sigma0_over_Lambda": 1.405378324e-18, "condensate_over_Lambda3": 6.181888786e-14, "iters": 96, "vanished": true},
+    {"alpha_star_over_ac": 0.8, "linear_rho": 0.735166125953, "sigma0_over_Lambda": 1.041037361e-18, "condensate_over_Lambda3": 4.634598102e-14, "iters": 215, "vanished": true},
+    {"alpha_star_over_ac": 0.95, "linear_rho": 0.87300977457, "sigma0_over_Lambda": 1.009850929e-18, "condensate_over_Lambda3": 4.495759278e-14, "iters": 466, "vanished": true},
+    {"alpha_star_over_ac": 0.99, "linear_rho": 0.909768080868, "sigma0_over_Lambda": 1.018338326e-18, "condensate_over_Lambda3": 4.533544354e-14, "iters": 662, "vanished": true}
+  ],
+  "crossover_supercritical_plateau": [
+    {"alpha_star_over_ac": 1.5, "Lambda_UV_over_Lambda": 100, "sigma0_over_Lambda": 5.52447354555, "sigma0_over_Lambda_UV": 0.0552447354555, "condensate_over_LUV3": 0.00748557579605, "d_higgs_m2_over_sigma02": 2.978897618, "ward_uv_rel_err": 0.000106173, "residual": 9.58359e-13, "converged": true},
+    {"alpha_star_over_ac": 1.5, "Lambda_UV_over_Lambda": 1000, "sigma0_over_Lambda": 58.8042129935, "sigma0_over_Lambda_UV": 0.0588042129935, "condensate_over_LUV3": 0.00784054603269, "d_higgs_m2_over_sigma02": 2.785305499, "ward_uv_rel_err": 0.000152817, "residual": 9.63393e-13, "converged": true},
+    {"alpha_star_over_ac": 1.5, "Lambda_UV_over_Lambda": 10000, "sigma0_over_Lambda": 588.751848647, "sigma0_over_Lambda_UV": 0.0588751848647, "condensate_over_LUV3": 0.00784625514088, "d_higgs_m2_over_sigma02": 2.7809941, "ward_uv_rel_err": 0.000208086, "residual": 9.50622e-13, "converged": true},
+    {"alpha_star_over_ac": 1.5, "Lambda_UV_over_Lambda": 100000, "sigma0_over_Lambda": 5888.51299052, "sigma0_over_Lambda_UV": 0.0588851299052, "condensate_over_LUV3": 0.00784871936946, "d_higgs_m2_over_sigma02": 2.78100196, "ward_uv_rel_err": 0.000271886, "residual": 9.4911e-13, "converged": true},
+    {"alpha_star_over_ac": 1.25, "Lambda_UV_over_Lambda": 1000, "sigma0_over_Lambda": 9.55705287863, "sigma0_over_Lambda_UV": 0.00955705287863, "condensate_over_LUV3": 0.000280811244407, "d_higgs_m2_over_sigma02": 3.397268195, "ward_uv_rel_err": 0.000295705, "residual": 9.72837e-13, "converged": true},
+    {"alpha_star_over_ac": 1.25, "Lambda_UV_over_Lambda": 10000, "sigma0_over_Lambda": 97.8674157101, "sigma0_over_Lambda_UV": 0.00978674157101, "condensate_over_LUV3": 0.000285583113077, "d_higgs_m2_over_sigma02": 3.309625444, "ward_uv_rel_err": 0.000403939, "residual": 9.81006e-13, "converged": true},
+    {"alpha_star_over_ac": 1.25, "Lambda_UV_over_Lambda": 100000, "sigma0_over_Lambda": 979.438165674, "sigma0_over_Lambda_UV": 0.00979438165674, "condensate_over_LUV3": 0.000285858941076, "d_higgs_m2_over_sigma02": 3.307900947, "ward_uv_rel_err": 0.000529495, "residual": 9.72696e-13, "converged": true}
+  ],
+  "crossover_finite_window": [
+    {"r0": 2, "peak_alpha_over_ac": 1.6528926, "L1": 1, "L2": 10, "LUV": 10000, "linear_rho": 1.00113280887, "sigma0_over_Lambda": 0.0822991532644, "condensate_over_Lambda3": 13.0552564333, "d_higgs_m2_over_Lambda2": 0.0711823486686, "d_higgs_m2_over_sigma02": 10.50948851, "d_higgs_m2_const_over_sigma02": 45.83093785, "ward_uv_rel_err": 0.000444188, "residual": 9.97761e-13, "converged": true},
+    {"r0": 2, "peak_alpha_over_ac": 1.6528926, "L1": 1, "L2": 10, "LUV": 100000, "linear_rho": 1.00114292048, "sigma0_over_Lambda": 0.0826703914237, "condensate_over_Lambda3": 16.9882587272, "d_higgs_m2_over_Lambda2": 0.0717133808515, "d_higgs_m2_over_sigma02": 10.49301297, "d_higgs_m2_const_over_sigma02": 55.02327546, "ward_uv_rel_err": 0.000564091, "residual": 9.98988e-13, "converged": true},
+    {"r0": 2.5, "peak_alpha_over_ac": 2.0661157, "L1": 1, "L2": 10, "LUV": 10000, "linear_rho": 1.25141601109, "sigma0_over_Lambda": 1.87580796239, "condensate_over_Lambda3": 673.819231233, "d_higgs_m2_over_Lambda2": 9.13452630147, "d_higgs_m2_over_sigma02": 2.596027452, "d_higgs_m2_const_over_sigma02": 33.32520367, "ward_uv_rel_err": 0.000444188, "residual": 8.51219e-13, "converged": true},
+    {"r0": 2.5, "peak_alpha_over_ac": 2.0661157, "L1": 1, "L2": 10, "LUV": 100000, "linear_rho": 1.2514286506, "sigma0_over_Lambda": 1.87586817537, "condensate_over_Lambda3": 881.097938041, "d_higgs_m2_over_Lambda2": 9.13512342284, "d_higgs_m2_over_sigma02": 2.596030487, "d_higgs_m2_const_over_sigma02": 42.53541554, "ward_uv_rel_err": 0.000564091, "residual": 8.50599e-13, "converged": true},
+    {"r0": 1.5, "peak_alpha_over_ac": 1.4704441, "L1": 1, "L2": 100, "LUV": 100000, "linear_rho": 1.12065998908, "sigma0_over_Lambda": 3.18446579081, "condensate_over_Lambda3": 16455.8865873, "d_higgs_m2_over_Lambda2": 32.6136250777, "d_higgs_m2_over_sigma02": 3.216073005, "d_higgs_m2_const_over_sigma02": 40.41856367, "ward_uv_rel_err": 0.000564091, "residual": 9.51222e-13, "converged": true},
+    {"r0": 2, "peak_alpha_over_ac": 1.9605921, "L1": 1, "L2": 100, "LUV": 100000, "linear_rho": 1.49421331877, "sigma0_over_Lambda": 13.8823852174, "condensate_over_Lambda3": 265815.000534, "d_higgs_m2_over_Lambda2": 432.053098014, "d_higgs_m2_over_sigma02": 2.241862337, "d_higgs_m2_const_over_sigma02": 34.52921877, "ward_uv_rel_err": 0.00056409, "residual": 9.02997e-13, "converged": true}
+  ],
+  "unquenched_screening_ac": [
+    {"N_eff": 0, "alpha_c_unq": 1.071990974, "ratio_to_quenched": 1.023675974, "test_alpha0_1p2ac": 1.286389168, "sigma0_at_1p2ac": 0.007351632302, "residual": 9.85623e-13},
+    {"N_eff": 1, "alpha_c_unq": 2.296737393, "ratio_to_quenched": 2.193222654, "test_alpha0_1p2ac": 2.756084871, "sigma0_at_1p2ac": 0.137243737, "residual": 9.63248e-13},
+    {"N_eff": 2, "alpha_c_unq": 3.743223072, "ratio_to_quenched": 3.57451473, "test_alpha0_1p2ac": 4.491867687, "sigma0_at_1p2ac": 0.3499894493, "residual": 9.82736e-13},
+    {"N_eff": 5, "alpha_c_unq": 13.03322739, "ratio_to_quenched": 12.44581538, "test_alpha0_1p2ac": 15.63987287, "sigma0_at_1p2ac": -0.1073383221, "residual": 0.0789495}
+  ],
+  "gauged_njl_critical_line": [
+    {"alpha_over_ac": 0, "g_njl_exact": 1, "g_njl_num": 0.999756894584, "rel_err": 0.000243105},
+    {"alpha_over_ac": 0.25, "g_njl_exact": 0.870512701892, "g_njl_num": 0.870314148221, "rel_err": 0.000228088},
+    {"alpha_over_ac": 0.5, "g_njl_exact": 0.728553390593, "g_njl_num": 0.728396830603, "rel_err": 0.000214892},
+    {"alpha_over_ac": 0.75, "g_njl_exact": 0.5625, "g_njl_num": 0.562380334491, "rel_err": 0.000212739},
+    {"alpha_over_ac": 0.9, "g_njl_exact": 0.433113883008, "g_njl_num": 0.433005661195, "rel_err": 0.000249869},
+    {"alpha_over_ac": 0.99, "g_njl_exact": 0.3025, "g_njl_num": 0.302715471771, "rel_err": 0.000712303}
+  ],
+  "grid_convergence": [
+    {"N": 128, "miransky_r1p5_sigma0": 0.0594701366235, "miransky_r1p5_dH_norm": 2.78612414675, "bump_r2_sigma0": 0.147789446846, "bump_r2_cond": 24.045857929, "bump_r2_dH_norm": 8.453197175, "bump_ward_err": 0.0350731},
+    {"N": 256, "miransky_r1p5_sigma0": 0.0590012583545, "miransky_r1p5_dH_norm": 2.7820171258, "bump_r2_sigma0": 0.10135719699, "bump_r2_cond": 16.1855169337, "bump_r2_dH_norm": 9.75652316194, "bump_ward_err": 0.00776524},
+    {"N": 512, "miransky_r1p5_sigma0": 0.058885142172, "miransky_r1p5_dH_norm": 2.78100096229, "bump_r2_sigma0": 0.0864140857726, "bump_r2_cond": 13.7268294682, "bump_r2_dH_norm": 10.331343428, "bump_ward_err": 0.00182956},
+    {"N": 1024, "miransky_r1p5_sigma0": 0.0588562476382, "miransky_r1p5_dH_norm": 2.78074815497, "bump_r2_sigma0": 0.0822991532644, "bump_r2_cond": 13.0552564333, "bump_r2_dH_norm": 10.5094885051, "bump_ward_err": 0.000444188}
+  ],
+  "sm_hypercharge_channels": [
+    {"channel": "uR^c_eR^c (leptoquark)", "q_eff": 0.6666666667, "alpha_c": 1.570796327, "alpha_star_over_ac": 3, "linear_rho_bump": 1.501870967, "sigma0_over_Lambda": 3.211882403, "condensate_over_Lambda3": 1699.480639, "d_higgs_m2_over_Lambda2": 20.82833993, "condenses": true},
+    {"channel": "L_L_eR^c (charged_lepton_Higgs)", "q_eff": 0.5, "alpha_c": 2.094395102, "alpha_star_over_ac": 2.25, "linear_rho_bump": 1.126403225, "sigma0_over_Lambda": 1.147677378, "condensate_over_Lambda3": 309.1410182, "d_higgs_m2_over_Lambda2": 4.318973407, "condenses": true},
+    {"channel": "uR^c_dR^c (diquark)", "q_eff": 0.2222222222, "alpha_c": 4.71238898, "alpha_star_over_ac": 1, "linear_rho_bump": 0.5006236556, "sigma0_over_Lambda": 1.450690147e-18, "condensate_over_Lambda3": 2.26363724e-16, "d_higgs_m2_over_Lambda2": 8.023021218e-35, "condenses": false},
+    {"channel": "dR^c_L_L (leptoquark2)", "q_eff": 0.1666666667, "alpha_c": 6.283185307, "alpha_star_over_ac": 0.75, "linear_rho_bump": 0.3754677417, "sigma0_over_Lambda": 1.51186671e-18, "condensate_over_Lambda3": 2.359095139e-16, "d_higgs_m2_over_Lambda2": 8.713961086e-35, "condenses": false},
+    {"channel": "Q_L_uR^c (top_Higgs)", "q_eff": 0.1111111111, "alpha_c": 9.424777961, "alpha_star_over_ac": 0.5, "linear_rho_bump": 0.2503118278, "sigma0_over_Lambda": 2.490276969e-18, "condensate_over_Lambda3": 3.883728404e-16, "d_higgs_m2_over_Lambda2": 2.364126318e-34, "condenses": false},
+    {"channel": "Q_L_L_L (diquark_lepton)", "q_eff": 0.08333333333, "alpha_c": 12.56637061, "alpha_star_over_ac": 0.375, "linear_rho_bump": 0.1877338709, "sigma0_over_Lambda": 3.222114106e-18, "condensate_over_Lambda3": 4.984327287e-16, "d_higgs_m2_over_Lambda2": 3.954955629e-34, "condenses": false}
+  ]
+}
