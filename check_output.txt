@@ -7,6 +7,7 @@ THEOREM_2_SM_BY: 41/6
 THEOREM_2_SM_PAIRS: 15 total, 6 attractive
 THEOREM_2_AC_URER_LLER_QLUR: 1.570796327 / 2.094395102 / 3*pi
 THEOREM_3_FOCK_SCHWINGER_M0: 0
+THEOREM_3_CONST_B_COEFF: -3*ln2/8pi2 (-0.02633643479)
 THEOREM_3_SCHWINGER_LN2_ERR: 1.276e-44
 THEOREM_3_QED_INV_RES: 21.1491522880486
 THEOREM_4_HARDY_MAX_SIGMA0: 1.405e-18
@@ -16,10 +17,11 @@ THEOREM_4_PY_CPP_BUMP_DIFF: 2.615e-13
 THEOREM_4_GNJL_MAX_REL_ERR: 7.123e-04
 THEOREM_4_SM_1L_LOG10_LP: 41.3267
 THEOREM_4_ABD_NF100_A: 4.997631
-THEOREM_5_1701_FP4_YP_YT: 0.234432701418 / 0.399081017239
-THEOREM_5_1701_FP4_LH_DISC: -2.055889376
+THEOREM_5_1701_SOLS_CLASSES: 9 real sols, 3 classes (1,4,4)
+THEOREM_5_1701_FP3_YP_YT: 0.234432701418 / 0.399081017239
+THEOREM_5_1701_FP3_LH_DISC: -2.055889376
 THEOREM_5_1708_PI4_FACTOR: 97.409091
 THEOREM_5_1406_GF2_COEF: -5.875123778
 THEOREM_5_1709_C0_GM1: 0.01171808998 / 6.6187133e+9
-TAMPER_TESTS_REJECTED=18/18
-SUMMARY_JSON: {"claim_type": "partial_result", "primary_sources_count": 9, "problem": "PC-001971", "tamper_tests_rejected": "18/18", "thm1_fubini_action_ok": "8pi2/3lam", "thm1_kl_abrupt_gUV_m1o3": "-1/2", "thm1_ls_table_rows_ok": "8", "thm1_ls_theta_eps0p01": "6.08187135e-05", "thm1_tss_smooth_n2p5": "-2.85045041697", "thm1_tss_smooth_n4": "-0.898605176052", "thm2_ac_LLeR": "2.094395102", "thm2_ac_QLuR": "3*pi", "thm2_ac_uReR": "1.570796327", "thm2_gnjl_parabola_ok": "(1+eta)^2/4", "thm2_sm_attractive_count": "6", "thm2_sm_bY": "41/6", "thm2_sm_pairs_total": "15", "thm3_fock_schwinger_m0": "0", "thm3_gies_jaeckel_Iinf_err": "0.0", "thm3_qed_inv_res_15pi2_o7": "21.1491522880486", "thm3_schwinger_B_ln2_err": "1.276e-44", "thm4_abd_Nf100_a": "4.997631", "thm4_bump_r2_dH_norm": "10.50948851", "thm4_bump_r2_sigma0": "0.08229915", "thm4_bump_ward_err": "4.442e-04", "thm4_cpp_py_bump_diff": "2.615e-13", "thm4_gnjl_max_rel_err": "7.123e-04", "thm4_hardy_max_sigma0": "1.405e-18", "thm4_ls_mH2_rel_err": "6.059e-13", "thm4_mir_r1p5_sigma0": "5.88851422e-02", "thm4_sm_1l_log10_LP": "41.3267", "thm4_sup_r1p5_sig_o_LUV": "0.05888513", "thm4_unq_ac_Nf5": "13.033227", "thm5_1406_gF2_coef": "-5.875123778", "thm5_1701_fp4_lH_disc": "-2.055889376", "thm5_1701_fp4_res": "1.45e-81", "thm5_1701_fp4_yp": "0.234432701418", "thm5_1701_fp4_yt": "0.399081017239", "thm5_1708_exp_err_factor": "97.409091", "thm5_1709_C0": "0.01171808998", "thm5_1709_gm_Nf1": "6.6187133e+9"}
+TAMPER_TESTS_REJECTED=21/21
+SUMMARY_JSON: {"claim_type": "partial_result", "primary_sources_count": 9, "problem": "PC-001971", "tamper_tests_rejected": "21/21", "thm1_fubini_action_ok": "8pi2/3lam", "thm1_kl_abrupt_gUV_m1o3": "-1/2", "thm1_ls_table_rows_ok": "8", "thm1_ls_theta_eps0p01": "6.08187135e-05", "thm1_tss_smooth_n2p5": "-2.85045041697", "thm1_tss_smooth_n4": "-0.898605176052", "thm2_ac_LLeR": "2.094395102", "thm2_ac_QLuR": "3*pi", "thm2_ac_uReR": "1.570796327", "thm2_gnjl_parabola_ok": "(1+eta)^2/4", "thm2_sm_attractive_count": "6", "thm2_sm_bY": "41/6", "thm2_sm_pairs_total": "15", "thm3_const_B_coeff": "-3*ln2/8pi2", "thm3_const_B_num": "-0.02633643479", "thm3_fock_schwinger_m0": "0", "thm3_gies_jaeckel_Iinf_err": "0.0", "thm3_qed_inv_res_15pi2_o7": "21.1491522880486", "thm3_schwinger_B_ln2_err": "1.276e-44", "thm4_abd_Nf100_a": "4.997631", "thm4_bump_r2_dH_norm": "10.50948851", "thm4_bump_r2_sigma0": "0.08229915", "thm4_bump_ward_err": "4.442e-04", "thm4_cpp_py_bump_diff": "2.615e-13", "thm4_gnjl_max_rel_err": "7.123e-04", "thm4_hardy_max_sigma0": "1.405e-18", "thm4_ls_mH2_rel_err": "6.059e-13", "thm4_mir_r1p5_sigma0": "5.88851422e-02", "thm4_sm_1l_log10_LP": "41.3267", "thm4_sup_r1p5_sig_o_LUV": "0.05888513", "thm4_unq_ac_Nf5": "13.033227", "thm5_1406_gF2_coef": "-5.875123778", "thm5_1701_equiv_classes": "3", "thm5_1701_fp3_lH_disc": "-2.055889376", "thm5_1701_fp3_res": "1.45e-81", "thm5_1701_fp3_yp": "0.234432701418", "thm5_1701_fp3_yt": "0.399081017239", "thm5_1701_orbit_sizes": "1,4,4", "thm5_1701_real_sols": "9", "thm5_1708_exp_err_factor": "97.409091", "thm5_1709_C0": "0.01171808998", "thm5_1709_gm_Nf1": "6.6187133e+9"}

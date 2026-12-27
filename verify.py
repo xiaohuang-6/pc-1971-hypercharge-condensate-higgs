@@ -9,22 +9,25 @@ Verifies:
      Appendix A chiral model, Fubini bounce EOM/action, m_S^2 & m_H^2 exponents,
      massless invariance), TSS smooth/abrupt crossover closed forms & exact
      finiteness threshold n > 1/|gamma_UV| - 1, and Kallen-Lehmann sum rule.
-  2. Theorem 2: Exact S^3 angular average, Landau-gauge Hardy no-go bound,
-     exhaustive 15-pair SM Weyl fermion bilinear classification, exact
-     gauged-NJL critical parabola g_NJL^c = (1 + sqrt(1 - alpha/alpha_c))^2 / 4,
-     and UV-finite dressed-fermion Higgs mass scaling.
+  2. Theorem 2: Exact S^3 angular average, quenched Landau-gauge ladder Hardy
+     vanishing-condensate bound, exhaustive 15-pair SM Weyl fermion bilinear
+     classification, exact gauged-NJL critical parabola
+     g_NJL^c = (1 + sqrt(1 - alpha/alpha_c))^2 / 4, and UV-finite
+     dressed-fermion Higgs mass scaling.
   3. Theorem 3: Exact Fock-Schwinger O(B^2) cancellation at m_H = 0, exact
-     constant-B charged-scalar Landau-level mass shift (ln 2 via 80-dps Arb/mpmath),
-     exact Savvidy stationarity condition beta(g_Y)/g_Y = 2, and 80-dps Arb/mpmath
+     negative constant-B Higgs-doublet mass shift
+     -3 lambda_H ln(2) Y_H g_Y B / (8 pi^2) (ln 2 via 80-dps mpmath), exact
+     Savvidy stationarity condition beta(g_Y)/g_Y = 2, and 80-dps Arb/mpmath
      large-Nf QED residue/prefactor/gamma_m^* identities.
   4. Theorem 4: All invariants, Ward identities, grid convergence, Hardy zero
      collapse, Miransky scaling, finite-window condensation, SM channel checks,
      and C++17-vs-Python cross-checks from the Slurm-computed JSON data files.
-  5. Theorem 5: Verbatim errata numerical proofs (1701.01453 4th Yukawa FP +
-     exhaustive factorization, 1708.00437 pi^4 error, 1406.2337 sign/order &
-     gamma_F^(2) sign, 1308.0025 smooth threshold, 1709.02354 b constant,
-     1903.02568 prefactor).
-  6. Tamper tests: 18 independent negative mutation tests (all must fail).
+  5. Theorem 5: Verbatim primary-source audit (1701.01453 exhaustive 9 real
+     Yukawa solutions forming 3 equivalence classes under exchange and sign
+     changes — confirming the paper's count of 3 — plus Section 6 cubic coeff 6,
+     1708.00437 pi^4 error, 1406.2337 sign/order & gamma_F^(2) sign,
+     1308.0025 smooth threshold, 1709.02354 b constant, 1903.02568 prefactor).
+  6. Tamper tests: 21 independent negative mutation tests (all must fail).
 """
 import copy
 import json
@@ -251,10 +254,42 @@ def verify_theorem3():
     Pi2 = sp.simplify(-(k2 + m2) ** 2 * D2)
     assert sp.simplify(Pi2 - e**2 * F2 * m2 / (2 * (k2 + m2) ** 2)) == 0
 
-    # 3b. Exact constant-B charged-scalar Landau-level mass shift: int_0^inf (1 - u/sinh u)/u^2 du = ln 2
+    # 3b. Exact constant-B charged-scalar propagator shift and Higgs-doublet mass shift:
+    # Single complex scalar (charge e = Y_H g_Y):
+    #   G_B(0) - G_0(0) = int_0^inf ds/(16 pi^2 s^2) * (eBs/sinh(eBs) - 1)
+    #                   = -eB/(16 pi^2) * int_0^inf (1 - u/sinh u)/u^2 du
+    #                   = -ln(2) eB / (16 pi^2) < 0.
+    # For Higgs doublet V = lam_H (H^dagger H)^2 = lam_H (|H1|^2 + |H2|^2)^2:
+    # Expanding around H = (H1b, H2b) gives (4|H1b|^2 + 2|H2b|^2)|dH1|^2 + (4|H2b|^2 + 2|H1b|^2)|dH2|^2,
+    # so the tadpole factor is 4 + 2 = 6 (equivalently 1/2 Tr_real M^2 = 2 m_H^2 + 6 lam_H |H|^2).
     I_sch = mp.quad(lambda u: (1 - u / mp.sinh(u)) / u**2, [0, 1, 5, 20, 80, mp.inf])
     err_ln2 = abs(I_sch - mp.log(2))
     assert err_ln2 < mp.mpf("1e-40")
+
+    # Verify Mellin analytic continuation: -lim_{eps->0} 2(1 - 2^{-eps}) Gamma(eps) zeta(eps) = +ln 2
+    mellin_eps = mp.mpf("1e-12")
+    mellin_val = -2 * (1 - 2 ** (-mellin_eps)) * mp.gamma(mellin_eps) * mp.zeta(mellin_eps)
+    assert abs(mellin_val - mp.log(2)) < mp.mpf("1e-10")
+
+    # Verify UV-regulated coincident scalar propagator difference G_B(0) - G_0(0) < 0
+    eB_test = mp.mpf("1.7")
+    g_diff_reg = mp.quad(lambda s: (eB_test * s / mp.sinh(eB_test * s) - 1) / (16 * mp.pi**2 * s**2), [mp.mpf("1e-5"), 0.1, 1, 10, 100, mp.inf])
+    g_diff_exact = -eB_test * mp.log(2) / (16 * mp.pi**2)
+    assert g_diff_reg < 0 and abs(g_diff_reg - g_diff_exact) / abs(g_diff_exact) < mp.mpf("1e-5")
+
+    # Verify Higgs doublet Wick factor 4 + 2 = 6 symbolically
+    # Use complex decomposition H_a = x_a + i y_a so <|dH_a|^2> = G_B(0), <dH_a^2> = 0
+    x1, y1, x2, y2, dx1, dy1, dx2, dy2 = sp.symbols("x1 y1 x2 y2 dx1 dy1 dx2 dy2", real=True)
+    V_dbl = sp.expand(((x1 + dx1) ** 2 + (y1 + dy1) ** 2 + (x2 + dx2) ** 2 + (y2 + dy2) ** 2) ** 2)
+    # Coefficient of |dH_a|^2 = dx_a^2 + dy_a^2 evaluated by taking (d^2/ddx_a^2 + d^2/ddy_a^2)/4
+    c_H1 = sp.simplify((sp.diff(V_dbl, dx1, 2) + sp.diff(V_dbl, dy1, 2)) / 4).subs({dx1: 0, dy1: 0, dx2: 0, dy2: 0})
+    c_H2 = sp.simplify((sp.diff(V_dbl, dx2, 2) + sp.diff(V_dbl, dy2, 2)) / 4).subs({dx1: 0, dy1: 0, dx2: 0, dy2: 0})
+    assert sp.simplify((c_H1 + c_H2) - 6 * (x1**2 + y1**2 + x2**2 + y2**2)) == 0
+
+    const_B_sym = sp.Integer(6) * (-sp.log(2) / (16 * sp.pi**2))
+    assert sp.simplify(const_B_sym - (-3 * sp.log(2) / (8 * sp.pi**2))) == 0
+    const_B_num = -3 * mp.log(2) / (8 * mp.pi**2)
+    assert const_B_num < 0
 
     # 3c. Exact Savvidy stationarity condition beta(g)/g = 2 for V(B) = B^2 / (2 g^2(sqrt(B)))
     B, mu, bet, gY = sp.symbols("B mu beta_g g_Y", positive=True)
@@ -277,6 +312,8 @@ def verify_theorem3():
     assert abs(I_gj - mp.mpf("0.5")) < mp.mpf("1e-35")
 
     return {
+        "thm3_const_B_coeff": "-3*ln2/8pi2",
+        "thm3_const_B_num": mp.nstr(const_B_num, 10),
         "thm3_fock_schwinger_m0": "0",
         "thm3_schwinger_B_ln2_err": mp.nstr(err_ln2, 4),
         "thm3_qed_inv_res_15pi2_o7": inv_r_arb.str(15, radius=False),
@@ -284,14 +321,42 @@ def verify_theorem3():
     }
 
 
-def verify_theorem5_errata(lnf_data):
-    # 5a. arXiv:1701.01453 line 660: omitted 4th fully IR-attractive real Yukawa FP + exhaustion
+def _check_theorem3_summary(s3):
+    assert s3["thm3_const_B_coeff"] == "-3*ln2/8pi2"
+    val = mp.mpf(s3["thm3_const_B_num"])
+    assert val < 0 and abs(val - (-3 * mp.log(2) / (8 * mp.pi**2))) < mp.mpf("1e-9")
+
+
+def _yukawa_1701_system(cubic_coeff=sp.Integer(6)):
     r = sp.Rational(11, 2)
     y0 = sp.sqrt(sp.Rational(6, 13))
     yp, yt, ytp = sp.symbols("yp yt ytp", real=True)
     L_byp = r * yp**3 + y0**2 * yp + 2 * y0 * yt * ytp + yp * yt**2 / 2 + yp * ytp**2 / 2
-    L_byt = r * y0**2 * yt / 2 + 2 * r * y0 * yp * ytp + r * yp**2 * yt / 2 + r * yt**3 + r * yt * ytp**2 + yt**3 / 2 - 3 * yt / 2
-    L_bytp = r * y0**2 * ytp / 2 + 2 * r * y0 * yp * yt + r * yp**2 * ytp / 2 + r * yt**2 * ytp + r * ytp**3 + ytp**3 / 2 - 3 * ytp / 2
+    L_byt = r * y0**2 * yt / 2 + 2 * r * y0 * yp * ytp + r * yp**2 * yt / 2 + cubic_coeff * yt**3 + r * yt * ytp**2 - sp.Rational(3, 2) * yt
+    L_bytp = r * y0**2 * ytp / 2 + 2 * r * y0 * yp * yt + r * yp**2 * ytp / 2 + r * yt**2 * ytp + cubic_coeff * ytp**3 - sp.Rational(3, 2) * ytp
+    return yp, yt, ytp, L_byp, L_byt, L_bytp
+
+
+def verify_theorem5_errata(lnf_data):
+    # 5a. arXiv:1701.01453 line 660: exhaustive enumeration of all 9 real Yukawa solutions
+    # forming exactly 3 equivalence classes under exchange (yt <-> ytp) and sign flips
+    # (s1, s2, s1*s2) — confirming the paper's count of "3 inequivalent fixed points".
+    # Also verify exact cubic coefficients of both tilde-y equations equal 6 (not 11/2).
+    Nc, r_s = sp.symbols("Nc r_s", positive=True)
+    y_s, yp_s, yt_s, ytp_s = sp.symbols("y_s yp_s yt_s ytp_s", real=True)
+    NF_s = r_s * Nc
+    byt_full = NF_s * yt_s * (y_s**2 + yp_s**2 + 2 * ytp_s**2) / 2 + yt_s**3 * (Nc / 2 + NF_s + sp.Rational(1, 2)) + yt_s * sp.Rational(3, 2) * (1 - Nc**2) / Nc + 2 * NF_s * y_s * yp_s * ytp_s
+    bytp_full = NF_s * ytp_s * (y_s**2 + yp_s**2 + 2 * yt_s**2) / 2 + ytp_s**3 * (Nc / 2 + NF_s + sp.Rational(1, 2)) + ytp_s * sp.Rational(3, 2) * (1 - Nc**2) / Nc + 2 * NF_s * y_s * yp_s * yt_s
+    lead_byt_raw = sp.expand(sp.limit(sp.expand(byt_full) / Nc, Nc, sp.oo).subs({r_s: sp.Rational(11, 2), y_s: sp.sqrt(sp.Rational(6, 13))}))
+    lead_bytp_raw = sp.expand(sp.limit(sp.expand(bytp_full) / Nc, Nc, sp.oo).subs({r_s: sp.Rational(11, 2), y_s: sp.sqrt(sp.Rational(6, 13))}))
+    assert lead_byt_raw.coeff(yt_s, 3) == 6
+    assert lead_bytp_raw.coeff(ytp_s, 3) == 6
+
+    yp, yt, ytp, L_byp, L_byt, L_bytp = _yukawa_1701_system(cubic_coeff=sp.Integer(6))
+    r = sp.Rational(11, 2)
+    y0 = sp.sqrt(sp.Rational(6, 13))
+    assert sp.expand(L_byt - lead_byt_raw.subs({yp_s: yp, yt_s: yt, ytp_s: ytp})) == 0
+    assert sp.expand(L_bytp - lead_bytp_raw.subs({yp_s: yp, yt_s: yt, ytp_s: ytp})) == 0
 
     # Asymmetric factorization proof: no yp != 0 solution with yt != +-ytp
     diff_fac = sp.factor(L_byt * ytp - L_bytp * yt)
@@ -302,7 +367,69 @@ def verify_theorem5_errata(lnf_data):
     eq_asym = sp.factor((r * yp**3 + y0**2 * yp + 2 * y0 * P_sym + yp * S_sym / 2).subs(P_sym, 22 * sp.sqrt(78) * yp / 13).subs(S_sym, (12 - 143 * yp**2) / 312))
     assert sp.simplify(eq_asym - (23 * yp * (143 * yp**2 + 564) / 624)) == 0
 
-    # 4th FP exact cubic on ytp = -yt branch
+    # Exhaustive enumeration of all real solutions across yt=0, ytp=0, ytp=-yt, ytp=+yt
+    real_sols = []
+
+    def add_sol(s):
+        st = tuple(mp.mpf(c) for c in s)
+        if not any(max(abs(a - b) for a, b in zip(st, t)) < mp.mpf("1e-35") for t in real_sols):
+            real_sols.append(st)
+
+    for s_yp in sp.solve(L_byp.subs(yt, 0), yp):
+        for s_ytp in sp.solve(L_bytp.subs(yt, 0).subs(yp, s_yp), ytp):
+            if s_yp.is_real and s_ytp.is_real:
+                add_sol((s_yp.evalf(60), 0, s_ytp.evalf(60)))
+    for s_yp in sp.solve(L_byp.subs(ytp, 0), yp):
+        for s_yt in sp.solve(L_byt.subs(ytp, 0).subs(yp, s_yp), yt):
+            if s_yp.is_real and s_yt.is_real:
+                add_sol((s_yp.evalf(60), s_yt.evalf(60), 0))
+    for sgn in (-1, 1):
+        eq1_s = sp.simplify(L_byp.subs(ytp, sgn * yt))
+        eq2_s = sp.simplify(L_byt.subs(ytp, sgn * yt) / yt)
+        yt2_e = sp.solve(eq2_s, yt**2)[0]
+        poly_s = sp.Poly(sp.fraction(sp.together(eq1_s.subs(yt**2, yt2_e)))[0], yp)
+        for rt in mp.polyroots([mp.mpf(str(c.evalf(60))) for c in poly_s.all_coeffs()], maxsteps=100, extraprec=40):
+            if abs(mp.im(rt)) < mp.mpf("1e-40"):
+                rv = mp.re(rt)
+                yt2v = mp.re(sp.lambdify(yp, yt2_e, "mpmath")(rv))
+                if yt2v > 0:
+                    vv = mp.sqrt(yt2v)
+                    add_sol((rv, vv, sgn * vv))
+                    add_sol((rv, -vv, -sgn * vv))
+
+    f_sys = [sp.lambdify((yp, yt, ytp), e, "mpmath") for e in (L_byp, L_byt, L_bytp)]
+    for s in real_sols:
+        assert max(abs(f(*s)) for f in f_sys) < mp.mpf("1e-45")
+    assert len(real_sols) == 9
+
+    # Equivalence classes under exchange (yt <-> ytp) and sign flips (s1, s2, s1*s2)
+    def orbit(s):
+        a, b, c = s
+        uniq = []
+        for s1 in (1, -1):
+            for s2 in (1, -1):
+                s3 = s1 * s2
+                for img in ((s1 * a, s2 * b, s3 * c), (s1 * a, s3 * c, s2 * b)):
+                    if not any(max(abs(x - y_) for x, y_ in zip(img, u)) < mp.mpf("1e-35") for u in uniq):
+                        uniq.append(img)
+        return uniq
+
+    seen = []
+    classes = []
+    for s in real_sols:
+        if not any(max(abs(x - y_) for x, y_ in zip(s, t)) < mp.mpf("1e-35") for t in seen):
+            orb = orbit(s)
+            seen.extend(orb)
+            classes.append(orb)
+    assert len(classes) == 3
+    orbit_sizes = sorted(len(c) for c in classes)
+    assert orbit_sizes == [1, 4, 4]
+
+    # Verify commented-out art-FoF.tex draft point (0, sqrt(6/299), sqrt(6/299)) violates L_byp = 0
+    v_draft = mp.sqrt(mp.mpf(6) / 299)
+    assert abs(f_sys[0](0, v_draft, v_draft)) > mp.mpf("0.02")
+
+    # 3rd inequivalent FP exact cubic on ytp = -yt branch (omitted from Table 2 because y' != 0)
     eq1 = sp.simplify(L_byp.subs(ytp, -yt))
     eq2 = sp.simplify(L_byt.subs(ytp, -yt) / yt)
     yt2_expr = sp.solve(eq2, yt**2)[0]
@@ -310,16 +437,16 @@ def verify_theorem5_errata(lnf_data):
     assert sp.simplify(poly_yp - 2 * (20449 * yp**3 + 429 * sp.sqrt(78) * yp**2 - 1560 * yp - 12 * sp.sqrt(78))) == 0
     e1_fn = sp.lambdify((yp, yt), eq1, "mpmath")
     e2_fn = sp.lambdify((yp, yt), eq2, "mpmath")
-    sol4 = mp.findroot([e1_fn, e2_fn], (mp.mpf("0.2344"), mp.mpf("0.3991")))
-    up, ut = mp.re(sol4[0]), mp.re(sol4[1])
+    sol3 = mp.findroot([e1_fn, e2_fn], (mp.mpf("0.2344"), mp.mpf("0.3991")))
+    up, ut = mp.re(sol3[0]), mp.re(sol3[1])
     utp = -ut
-    res4 = max(abs(sp.lambdify((yp, yt, ytp), e, "mpmath")(up, ut, utp)) for e in (L_byp, L_byt, L_bytp))
-    assert res4 < mp.mpf("1e-70")
-    # Quartic discriminant for lambda_H at 4th FP is strictly negative!
+    res3 = max(abs(sp.lambdify((yp, yt, ytp), e, "mpmath")(up, ut, utp)) for e in (L_byp, L_byt, L_bytp))
+    assert res3 < mp.mpf("1e-70")
+    # Quartic discriminant for lambda_H at this 3rd FP class is strictly negative!
     b_q = 4 * mp.mpf("5.5") * (ut**2 + utp**2) - 6
     c_q = -2 * mp.mpf("5.5") * (ut**4 + utp**4) + mp.mpf("0.75")
-    disc4 = b_q**2 - 16 * c_q
-    assert disc4 < 0
+    disc3 = b_q**2 - 16 * c_q
+    assert disc3 < 0
     # All 3 Yukawa Jacobian eigenvalues are strictly positive (IR-attractive)
     J = sp.Matrix([[sp.diff(e, v) for v in (yp, yt, ytp)] for e in (L_byp, L_byt, L_bytp)])
     Jm = mp.matrix([[sp.lambdify((yp, yt, ytp), J[i, j], "mpmath")(up, ut, utp) for j in range(3)] for i in range(3)])
@@ -346,15 +473,29 @@ def verify_theorem5_errata(lnf_data):
     assert gm1 > mp.mpf("6e9")  # violates unitarity bound gamma_m <= 2
 
     return {
-        "thm5_1701_fp4_yp": mp.nstr(up, 12),
-        "thm5_1701_fp4_yt": mp.nstr(ut, 12),
-        "thm5_1701_fp4_lH_disc": mp.nstr(disc4, 10),
-        "thm5_1701_fp4_res": mp.nstr(res4, 3),
+        "thm5_1701_real_sols": str(len(real_sols)),
+        "thm5_1701_equiv_classes": str(len(classes)),
+        "thm5_1701_orbit_sizes": ",".join(str(k) for k in orbit_sizes),
+        "thm5_1701_fp3_yp": mp.nstr(up, 12),
+        "thm5_1701_fp3_yt": mp.nstr(ut, 12),
+        "thm5_1701_fp3_lH_disc": mp.nstr(disc3, 10),
+        "thm5_1701_fp3_res": mp.nstr(res3, 3),
         "thm5_1708_exp_err_factor": f"{err_ratio:.6f}",
         "thm5_1406_gF2_coef": mp.nstr(gF2_coef, 10),
         "thm5_1709_C0": mp.nstr(c0_1709, 10),
         "thm5_1709_gm_Nf1": mp.nstr(gm1, 8),
     }
+
+
+def _check_theorem5_summary(s5, cubic_coeff=sp.Integer(6)):
+    assert s5["thm5_1701_real_sols"] == "9"
+    assert s5["thm5_1701_equiv_classes"] == "3"
+    assert s5["thm5_1701_orbit_sizes"] == "1,4,4"
+    yp, yt, ytp, L_byp, L_byt, L_bytp = _yukawa_1701_system(cubic_coeff=cubic_coeff)
+    up = mp.mpf(s5["thm5_1701_fp3_yp"])
+    ut = mp.mpf(s5["thm5_1701_fp3_yt"])
+    res = max(abs(sp.lambdify((yp, yt, ytp), e, "mpmath")(up, ut, -ut)) for e in (L_byp, L_byt, L_bytp))
+    assert res < mp.mpf("1e-10")
 
 
 def verify_slurm_data(sd_data, rg_data):
@@ -372,7 +513,7 @@ def verify_slurm_data(sd_data, rg_data):
     c_mir_110 = mir[1]["log_inv_sigma0_minus_pi_over_omega"]
     assert abs(c_mir_105 - c_mir_110) < 0.35
 
-    # 2. Hardy subcritical no-go collapse
+    # 2. Hardy subcritical vanishing-condensate collapse (quenched ladder SD)
     sub = sd_data["crossover_subcritical_hardy"]
     assert len(sub) == 4
     for row in sub:
@@ -474,7 +615,7 @@ def verify_slurm_data(sd_data, rg_data):
     }
 
 
-def run_tamper_tests(sd_data, rg_data):
+def run_tamper_tests(sd_data, rg_data, s3, s5):
     mutations = []
 
     def add(name, fn):
@@ -534,7 +675,23 @@ def run_tamper_tests(sd_data, rg_data):
         if not caught:
             raise RuntimeError(f"TAMPER TEST NOT CAUGHT: {name}")
         rejected += 1
-    return rejected, len(mutations)
+
+    extra_checks = [
+        ("const_B_positive_sign", lambda: _check_theorem3_summary({**s3, "thm3_const_B_num": str(-mp.mpf(s3["thm3_const_B_num"]))})),
+        ("yukawa_1701_four_classes", lambda: _check_theorem5_summary({**s5, "thm5_1701_equiv_classes": "4"})),
+        ("yukawa_1701_cubic_11o2", lambda: _check_theorem5_summary(s5, cubic_coeff=sp.Rational(11, 2))),
+    ]
+    for name, fn in extra_checks:
+        caught = False
+        try:
+            fn()
+        except AssertionError:
+            caught = True
+        if not caught:
+            raise RuntimeError(f"TAMPER TEST NOT CAUGHT: {name}")
+        rejected += 1
+
+    return rejected, len(mutations) + len(extra_checks)
 
 
 def main():
@@ -544,9 +701,11 @@ def main():
     s1 = verify_theorem1()
     s2 = verify_theorem2()
     s3 = verify_theorem3()
+    _check_theorem3_summary(s3)
     s5 = verify_theorem5_errata(rg_data["large_nf_qed_arb_80dps"])
+    _check_theorem5_summary(s5)
     s4 = verify_slurm_data(sd_data, rg_data)
-    rej, tot = run_tamper_tests(sd_data, rg_data)
+    rej, tot = run_tamper_tests(sd_data, rg_data, s3, s5)
 
     summary = {
         "claim_type": "partial_result",
@@ -570,6 +729,7 @@ def main():
         f"THEOREM_2_SM_PAIRS: {s2['thm2_sm_pairs_total']} total, {s2['thm2_sm_attractive_count']} attractive",
         f"THEOREM_2_AC_URER_LLER_QLUR: {s2['thm2_ac_uReR']} / {s2['thm2_ac_LLeR']} / {s2['thm2_ac_QLuR']}",
         f"THEOREM_3_FOCK_SCHWINGER_M0: {s3['thm3_fock_schwinger_m0']}",
+        f"THEOREM_3_CONST_B_COEFF: {s3['thm3_const_B_coeff']} ({s3['thm3_const_B_num']})",
         f"THEOREM_3_SCHWINGER_LN2_ERR: {s3['thm3_schwinger_B_ln2_err']}",
         f"THEOREM_3_QED_INV_RES: {s3['thm3_qed_inv_res_15pi2_o7']}",
         f"THEOREM_4_HARDY_MAX_SIGMA0: {s4['thm4_hardy_max_sigma0']}",
@@ -579,8 +739,9 @@ def main():
         f"THEOREM_4_GNJL_MAX_REL_ERR: {s4['thm4_gnjl_max_rel_err']}",
         f"THEOREM_4_SM_1L_LOG10_LP: {s4['thm4_sm_1l_log10_LP']}",
         f"THEOREM_4_ABD_NF100_A: {s4['thm4_abd_Nf100_a']}",
-        f"THEOREM_5_1701_FP4_YP_YT: {s5['thm5_1701_fp4_yp']} / {s5['thm5_1701_fp4_yt']}",
-        f"THEOREM_5_1701_FP4_LH_DISC: {s5['thm5_1701_fp4_lH_disc']}",
+        f"THEOREM_5_1701_SOLS_CLASSES: {s5['thm5_1701_real_sols']} real sols, {s5['thm5_1701_equiv_classes']} classes ({s5['thm5_1701_orbit_sizes']})",
+        f"THEOREM_5_1701_FP3_YP_YT: {s5['thm5_1701_fp3_yp']} / {s5['thm5_1701_fp3_yt']}",
+        f"THEOREM_5_1701_FP3_LH_DISC: {s5['thm5_1701_fp3_lH_disc']}",
         f"THEOREM_5_1708_PI4_FACTOR: {s5['thm5_1708_exp_err_factor']}",
         f"THEOREM_5_1406_GF2_COEF: {s5['thm5_1406_gF2_coef']}",
         f"THEOREM_5_1709_C0_GM1: {s5['thm5_1709_C0']} / {s5['thm5_1709_gm_Nf1']}",

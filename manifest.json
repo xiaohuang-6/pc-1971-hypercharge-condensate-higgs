@@ -1,12 +1,12 @@
 {
   "files": {
     "README.md": {
-      "bytes": 6119,
-      "sha256": "a4a4d32059be7c43a30e999a0245137472d6b751d499bd48492c0504e604813e"
+      "bytes": 7478,
+      "sha256": "1276e372011dd2953fc66375d85a448b481c783e78319d17ba54a2d3c0796e75"
     },
     "check_output.txt": {
-      "bytes": 2430,
-      "sha256": "de5cbb5347d41ec79a59aad2579eb03cf03357e82568d5ce3c86a421ef7e4333"
+      "bytes": 2713,
+      "sha256": "018b3e67f95d8e58c12b56daef5b6f0d5276263d81095d4c3f7891a4ed1ba57d"
     },
     "data/slurm_rg_and_large_nf.json": {
       "bytes": 6291,
@@ -17,28 +17,28 @@
       "sha256": "4025ad382adefbeb90b33d55fc3d2a88a3f88b44b5f1d0381df292770e71b818"
     },
     "log.md": {
-      "bytes": 5252,
-      "sha256": "6a3ea34ca2c1e999d4244473c0eb2e302b0d1900e8eb25f70ec80ac14c5ca34c"
+      "bytes": 8826,
+      "sha256": "c70b7f9e031b5d500ed570f3c7ad3d16f2ecb421d8c23eb769bb1c72d0c5a743"
     },
     "proof.md": {
-      "bytes": 45434,
-      "sha256": "4841d170ba8bfe9ec949a499fb60404de13250395d6371fce4d9097abc14ecfd"
+      "bytes": 51117,
+      "sha256": "347e7e9fb3082ca38c63946b28313a6ae14839d264d807999c08bdbd5aacdeb5"
     },
     "sd_hypercharge.cpp": {
       "bytes": 27512,
       "sha256": "df7ba1f952abdc99492f07cdcaa2fde84d7f5ebe7187ade6924f5a71f4b751d9"
     },
     "summary.json": {
-      "bytes": 1540,
-      "sha256": "b40a9bcb1614eab4c9d40f9a32992e9e1ec97c649ca0aceb7d83ad0cff97d7ac"
+      "bytes": 1719,
+      "sha256": "49de83bbde1b2a88bacbf1dcb6d46b193072fe15219220e56fb30ede33e43de3"
     },
     "trace/events.jsonl": {
       "bytes": 415905,
       "sha256": "25819d419bf101952665ceea4fc14b21b19e47691472563eb066c9a3192a91d9"
     },
     "verify.py": {
-      "bytes": 31091,
-      "sha256": "69e41502f7abd2b2a6d5664cd3bf25155ef4ad665cd5a977aaffe73e2326cb3e"
+      "bytes": 39863,
+      "sha256": "d7fa0b290c737e60aded9c488eaa286eb8bb5c18fecdd5bd43963487e2277f10"
     },
     "verify.sh": {
       "bytes": 255,
