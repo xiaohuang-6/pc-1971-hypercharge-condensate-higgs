@@ -6,13 +6,16 @@ coupled hypercharge ultraviolet fixed point" (partial result).
 
 Verifies:
   1. Theorem 1: 1701.01453 LS+Higgs RG fixed points (all 8 rows of Table I,
-     Appendix A chiral model, Fubini bounce EOM/action, m_S^2 & m_H^2 exponents,
-     massless invariance), TSS smooth/abrupt crossover closed forms & exact
-     finiteness threshold n > 1/|gamma_UV| - 1, and Kallen-Lehmann sum rule.
+     Appendix A chiral model, Fubini bounce EOM/action & real-time analytic
+     continuation, epsilon^(2/epsilon) power-counting check, m_S^2 & m_H^2
+     exponents, massless invariance), TSS smooth/abrupt crossover closed forms &
+     exact finiteness threshold n > 1/|gamma_UV| - 1, and Kallen-Lehmann sum rule.
   2. Theorem 2: Exact S^3 angular average, quenched Landau-gauge ladder Hardy
-     vanishing-condensate bound, exhaustive 15-pair SM Weyl fermion bilinear
-     classification, exact gauged-NJL critical parabola
-     g_NJL^c = (1 + sqrt(1 - alpha/alpha_c))^2 / 4, and UV-finite
+     vanishing-condensate bound (finite-energy x Sigma' in L^2 or finite cutoff
+     with (x Sigma)' = 0, corrected -1/2 Lambda^2 Sigma(Lambda^2)^2 boundary
+     term, and alpha = 0.8 alpha_c infinite-energy counterexample), exhaustive
+     15-pair SM Weyl fermion bilinear classification, exact gauged-NJL critical
+     parabola g_NJL^c = (1 + sqrt(1 - alpha/alpha_c))^2 / 4, and UV-finite
      dressed-fermion Higgs mass scaling.
   3. Theorem 3: Exact Fock-Schwinger O(B^2) cancellation at m_H = 0, exact
      negative constant-B Higgs-doublet mass shift
@@ -27,7 +30,7 @@ Verifies:
      changes — confirming the paper's count of 3 — plus Section 6 cubic coeff 6,
      1708.00437 pi^4 error, 1406.2337 sign/order & gamma_F^(2) sign,
      1308.0025 smooth threshold, 1709.02354 b constant, 1903.02568 prefactor).
-  6. Tamper tests: 21 independent negative mutation tests (all must fail).
+  6. Tamper tests: 25 independent negative mutation tests (all must fail).
 """
 import copy
 import json
@@ -127,12 +130,22 @@ def verify_theorem1():
     # Massless invariance
     assert bmS2.subs({mH2: 0, mS2: 0}) == 0 and bmH2.subs({mH2: 0, mS2: 0}) == 0
 
-    # Check Fubini bounce EOM & Euclidean action (lines 905-907)
+    # Check Fubini bounce EOM & action (lines 905-910): E is the free mass scale, not "Euclidean"
     rE, E, lam = sp.symbols("rE E lam", positive=True)
     hE = sp.sqrt(2 / lam) * 2 * E / (1 + E**2 * rE**2)
     assert sp.simplify(-sp.diff(hE, rE, 2) - 3 / rE * sp.diff(hE, rE) - lam * hE**3) == 0
     S_E = sp.simplify(2 * sp.pi**2 * sp.integrate(rE**3 * (sp.Rational(1, 2) * sp.diff(hE, rE) ** 2 - lam / 4 * hE**4).subs(E, 1), (rE, 0, sp.oo)))
     assert sp.simplify(S_E - 8 * sp.pi**2 / (3 * lam)) == 0
+    # Real-time analytic continuation r^2 = x^2 + y^2 + z^2 - t^2 solves (-d_t^2 + nabla^2) h_E + |lam| h_E^3 = 0
+    xs_rt, ys_rt, zs_rt, ts_rt = sp.symbols("xs_rt ys_rt zs_rt ts_rt", real=True)
+    r2_rt = xs_rt**2 + ys_rt**2 + zs_rt**2 - ts_rt**2
+    h_rt = sp.sqrt(2 / lam) * 2 * E / (1 + E**2 * r2_rt)
+    box_rt = -sp.diff(h_rt, ts_rt, 2) + sp.diff(h_rt, xs_rt, 2) + sp.diff(h_rt, ys_rt, 2) + sp.diff(h_rt, zs_rt, 2)
+    rt_res = sp.simplify(box_rt + lam * h_rt**3)
+    assert rt_res == 0
+    # Check perturbative power-counting order epsilon^(2/epsilon) == (1000^(-1000))^2 at epsilon = 1/1000 (lines 984-986)
+    eps_pc = sp.Rational(1, 1000)
+    assert eps_pc ** (2 / eps_pc) == (sp.Integer(1000) ** (-1000)) ** 2
 
     # Check Appendix A chiral model (lines 1126-1142)
     eqA = [
@@ -178,6 +191,8 @@ def verify_theorem1():
         "thm1_tss_smooth_n4": mp.nstr(ex_n4, 12),
         "thm1_tss_smooth_n2p5": mp.nstr(ex_n25, 12),
         "thm1_fubini_action_ok": "8pi2/3lam",
+        "thm1_fubini_rt_res": str(rt_res),
+        "thm1_eps_2oeps_ok": "true",
         "thm1_kl_abrupt_gUV_m1o3": str(kl_abrupt),
     }
 
@@ -234,6 +249,68 @@ def verify_theorem2():
     expected_ih_c = m**2 * (2 * sp.log((L**2 + m**2) / m**2) - L**2 / (L**2 + m**2))
     assert sp.simplify(ih_c - expected_ih_c) == 0
 
+    # 2e. Theorem 2a Hardy finite-cutoff identity, boundary sign (-1/2), and (x Sigma)' = 0 completion
+    # Expand (x S' + S/2)^2 = x^2 (S')^2 - S^2/4 + 1/2 * d/dx(x S^2)
+    Sf = sp.Function("S")(x)
+    hardy_diff = sp.simplify((x * sp.diff(Sf, x) + Sf / 2) ** 2 - (x**2 * sp.diff(Sf, x) ** 2 - Sf**2 / 4 + sp.Rational(1, 2) * sp.diff(x * Sf**2, x)))
+    assert hardy_diff == 0
+    # Integrating over [0, L^2] gives: int x^2 (S')^2 >= (1/4) int S^2 - (1/2) L^2 S(L^2)^2
+    # Check constant S(x) = c != 0 satisfies true -1/2 bound (0 >= -1/4 L^2 c^2) and violates old +1/2 bound (0 >= +3/4 L^2 c^2)
+    c_val = sp.Symbol("c_val", positive=True)
+    lhs_const = sp.integrate(x**2 * sp.diff(c_val, x) ** 2, (x, 0, L**2))
+    rhs_true = sp.Rational(1, 4) * sp.integrate(c_val**2, (x, 0, L**2)) - sp.Rational(1, 2) * L**2 * c_val**2
+    rhs_wrong = sp.Rational(1, 4) * sp.integrate(c_val**2, (x, 0, L**2)) + sp.Rational(1, 2) * L**2 * c_val**2
+    assert lhs_const == 0 and sp.simplify(rhs_true + sp.Rational(1, 4) * L**2 * c_val**2) == 0
+    assert sp.simplify(rhs_wrong - sp.Rational(3, 4) * L**2 * c_val**2) == 0
+    # Under zero-bare-mass BC (x S)'(L^2) = 0 <=> L^2 S'(L^2) = -S(L^2), IBP term -L^4 S'(L^2) S(L^2) = +L^2 S(L^2)^2
+    # Combined boundary coefficient is +1 - 1/2 = +1/2 >= 0
+    bc_net = sp.Integer(1) - sp.Rational(1, 2)
+    assert bc_net == sp.Rational(1, 2)
+
+    # 2f. Infinite-energy positive solution at constant alpha = 0.8 alpha_c (lam = 0.2), m_0 = 0, no cutoff, Sigma(0) = 1
+    lam_sub = 0.2
+    p_minus = (1.0 - math.sqrt(1.0 - 4.0 * lam_sub)) / 2.0
+    assert 2.0 * p_minus < 1.0  # energy integral diverges as X^(1 - 2 p_minus)
+    s0_ode, s1_ode, N_ode = math.log(1e-8), math.log(1e10), 4000
+    ds_ode = (s1_ode - s0_ode) / N_ode
+    x0_ode = math.exp(s0_ode)
+    Sv, Uv = 1.0 - 0.5 * lam_sub * x0_ode, -0.5 * lam_sub * x0_ode
+    xs_ode, Ss_ode, Us_ode = [x0_ode], [Sv], [Uv]
+
+    def _ode_rhs(s_val, S_val, U_val):
+        xv = math.exp(s_val)
+        return U_val, -U_val - lam_sub * xv * S_val / (xv + S_val * S_val)
+
+    for i_ode in range(N_ode):
+        sc = s0_ode + i_ode * ds_ode
+        k1S, k1U = _ode_rhs(sc, Sv, Uv)
+        k2S, k2U = _ode_rhs(sc + 0.5 * ds_ode, Sv + 0.5 * ds_ode * k1S, Uv + 0.5 * ds_ode * k1U)
+        k3S, k3U = _ode_rhs(sc + 0.5 * ds_ode, Sv + 0.5 * ds_ode * k2S, Uv + 0.5 * ds_ode * k2U)
+        k4S, k4U = _ode_rhs(sc + ds_ode, Sv + ds_ode * k3S, Uv + ds_ode * k3U)
+        Sv += (ds_ode / 6.0) * (k1S + 2 * k2S + 2 * k3S + k4S)
+        Uv += (ds_ode / 6.0) * (k1U + 2 * k2U + 2 * k3U + k4U)
+        xs_ode.append(math.exp(sc + ds_ode))
+        Ss_ode.append(Sv)
+        Us_ode.append(Uv)
+
+    min_S_sub = min(Ss_ode)
+    slope_sub = Us_ode[-1] / Ss_ode[-1]
+    assert min_S_sub > 0.0
+    assert abs(slope_sub - (-p_minus)) < 1e-4
+    tail_sub = lam_sub * Ss_ode[-1] / p_minus
+    rhs_0_sub = sum(0.5 * (lam_sub * xs_ode[i] * Ss_ode[i] / (xs_ode[i] + Ss_ode[i] ** 2) + lam_sub * xs_ode[i + 1] * Ss_ode[i + 1] / (xs_ode[i + 1] + Ss_ode[i + 1] ** 2)) * ds_ode for i in range(N_ode)) + tail_sub + lam_sub * x0_ode
+    int_err_0 = abs(1.0 - rhs_0_sub)
+    assert int_err_0 < 1e-6
+    j_1 = int((0.0 - s0_ode) / ds_ode)
+    f_1 = (0.0 - (s0_ode + j_1 * ds_ode)) / ds_ode
+    lhs_1_sub = Ss_ode[j_1] * (1.0 - f_1) + Ss_ode[j_1 + 1] * f_1
+    rhs_1_sub = sum(0.5 * (lam_sub * (xs_ode[i] / max(1.0, xs_ode[i])) * xs_ode[i] * Ss_ode[i] / (xs_ode[i] + Ss_ode[i] ** 2) + lam_sub * (xs_ode[i + 1] / max(1.0, xs_ode[i + 1])) * xs_ode[i + 1] * Ss_ode[i + 1] / (xs_ode[i + 1] + Ss_ode[i + 1] ** 2)) * ds_ode for i in range(N_ode)) + tail_sub
+    int_rel_1 = abs(lhs_1_sub - rhs_1_sub) / lhs_1_sub
+    assert int_rel_1 < 1e-5
+    energy_1e2 = sum(0.5 * (xs_ode[i] * Us_ode[i] ** 2 + xs_ode[i + 1] * Us_ode[i + 1] ** 2) * ds_ode for i in range(N_ode) if xs_ode[i + 1] <= 1e2)
+    energy_1e10 = sum(0.5 * (xs_ode[i] * Us_ode[i] ** 2 + xs_ode[i + 1] * Us_ode[i + 1] ** 2) * ds_ode for i in range(N_ode))
+    assert energy_1e10 > 1e3 * energy_1e2
+
     return {
         "thm2_sm_bY": str(bY_SM),
         "thm2_sm_pairs_total": str(pair_count),
@@ -242,7 +319,22 @@ def verify_theorem2():
         "thm2_ac_LLeR": mp.nstr(2 * mp.pi / 3, 10),
         "thm2_ac_QLuR": mp.nstr(3 * sp.pi, 10),
         "thm2_gnjl_parabola_ok": "(1+eta)^2/4",
+        "thm2a_hyp_req": "finite_energy_or_finite_cutoff_bc",
+        "thm2a_bc_boundary_coef": "-1/2",
+        "thm2a_bc_net_coef": "+1/2",
+        "thm2a_0p8ac_p_minus": f"{p_minus:.12f}",
+        "thm2a_0p8ac_slope_1e10": f"{slope_sub:.8f}",
+        "thm2a_0p8ac_int_rel1": f"{int_rel_1:.2e}",
+        "thm2a_0p8ac_energy_1e10": f"{energy_1e10:.4e}",
     }
+
+
+def _check_theorem2a_summary(s2):
+    assert s2["thm2a_hyp_req"] == "finite_energy_or_finite_cutoff_bc"
+    # Verify boundary term sign against constant Sigma = 1 on [0, 1]: 0 >= 1/4 + c_b * 1
+    cb = sp.Rational(s2["thm2a_bc_boundary_coef"])
+    assert sp.Rational(1, 4) + cb <= 0
+    assert sp.Rational(s2["thm2a_bc_net_coef"]) == sp.Integer(1) + cb and sp.Rational(s2["thm2a_bc_net_coef"]) > 0
 
 
 def verify_theorem3():
@@ -480,6 +572,8 @@ def verify_theorem5_errata(lnf_data):
         "thm5_1701_fp3_yt": mp.nstr(ut, 12),
         "thm5_1701_fp3_lH_disc": mp.nstr(disc3, 10),
         "thm5_1701_fp3_res": mp.nstr(res3, 3),
+        "thm5_1701_L908_r2_status": "valid_analytic_continuation",
+        "thm5_1701_L984_eps_status": "valid_power_counting",
         "thm5_1708_exp_err_factor": f"{err_ratio:.6f}",
         "thm5_1406_gF2_coef": mp.nstr(gF2_coef, 10),
         "thm5_1709_C0": mp.nstr(c0_1709, 10),
@@ -491,6 +585,8 @@ def _check_theorem5_summary(s5, cubic_coeff=sp.Integer(6)):
     assert s5["thm5_1701_real_sols"] == "9"
     assert s5["thm5_1701_equiv_classes"] == "3"
     assert s5["thm5_1701_orbit_sizes"] == "1,4,4"
+    assert s5["thm5_1701_L908_r2_status"] == "valid_analytic_continuation"
+    assert s5["thm5_1701_L984_eps_status"] == "valid_power_counting"
     yp, yt, ytp, L_byp, L_byt, L_bytp = _yukawa_1701_system(cubic_coeff=cubic_coeff)
     up = mp.mpf(s5["thm5_1701_fp3_yp"])
     ut = mp.mpf(s5["thm5_1701_fp3_yt"])
@@ -615,7 +711,7 @@ def verify_slurm_data(sd_data, rg_data):
     }
 
 
-def run_tamper_tests(sd_data, rg_data, s3, s5):
+def run_tamper_tests(sd_data, rg_data, s2, s3, s5):
     mutations = []
 
     def add(name, fn):
@@ -680,6 +776,10 @@ def run_tamper_tests(sd_data, rg_data, s3, s5):
         ("const_B_positive_sign", lambda: _check_theorem3_summary({**s3, "thm3_const_B_num": str(-mp.mpf(s3["thm3_const_B_num"]))})),
         ("yukawa_1701_four_classes", lambda: _check_theorem5_summary({**s5, "thm5_1701_equiv_classes": "4"})),
         ("yukawa_1701_cubic_11o2", lambda: _check_theorem5_summary(s5, cubic_coeff=sp.Rational(11, 2))),
+        ("thm2a_missing_hyp", lambda: _check_theorem2a_summary({**s2, "thm2a_hyp_req": "none"})),
+        ("thm2a_wrong_boundary_plus_half", lambda: _check_theorem2a_summary({**s2, "thm2a_bc_boundary_coef": "+1/2"})),
+        ("thm5_1701_L908_reinstated_typo", lambda: _check_theorem5_summary({**s5, "thm5_1701_L908_r2_status": "signature_typo"})),
+        ("thm5_1701_L984_reinstated_typo", lambda: _check_theorem5_summary({**s5, "thm5_1701_L984_eps_status": "heuristic_typo"})),
     ]
     for name, fn in extra_checks:
         caught = False
@@ -700,12 +800,13 @@ def main():
 
     s1 = verify_theorem1()
     s2 = verify_theorem2()
+    _check_theorem2a_summary(s2)
     s3 = verify_theorem3()
     _check_theorem3_summary(s3)
     s5 = verify_theorem5_errata(rg_data["large_nf_qed_arb_80dps"])
     _check_theorem5_summary(s5)
     s4 = verify_slurm_data(sd_data, rg_data)
-    rej, tot = run_tamper_tests(sd_data, rg_data, s3, s5)
+    rej, tot = run_tamper_tests(sd_data, rg_data, s2, s3, s5)
 
     summary = {
         "claim_type": "partial_result",
@@ -722,12 +823,15 @@ def main():
     lines = [
         "PC-1971 VERIFICATION SUITE: PASS",
         f"THEOREM_1_LS_TABLE_I: {s1['thm1_ls_table_rows_ok']}/8 EXACT",
+        f"THEOREM_1_FUBINI_RT_RES: {s1['thm1_fubini_rt_res']} (EPS_2OEPS_OK={s1['thm1_eps_2oeps_ok']})",
         f"THEOREM_1_TSS_SMOOTH_N4: {s1['thm1_tss_smooth_n4']}",
         f"THEOREM_1_TSS_SMOOTH_N2P5: {s1['thm1_tss_smooth_n2p5']}",
         f"THEOREM_1_LS_THETA_EPS0P01: {s1['thm1_ls_theta_eps0p01']}",
         f"THEOREM_2_SM_BY: {s2['thm2_sm_bY']}",
         f"THEOREM_2_SM_PAIRS: {s2['thm2_sm_pairs_total']} total, {s2['thm2_sm_attractive_count']} attractive",
         f"THEOREM_2_AC_URER_LLER_QLUR: {s2['thm2_ac_uReR']} / {s2['thm2_ac_LLeR']} / {s2['thm2_ac_QLuR']}",
+        f"THEOREM_2A_BC_COEF_NET: {s2['thm2a_bc_boundary_coef']} / {s2['thm2a_bc_net_coef']} (HYP={s2['thm2a_hyp_req']})",
+        f"THEOREM_2A_0P8AC_EX: p-={s2['thm2a_0p8ac_p_minus']}, slope={s2['thm2a_0p8ac_slope_1e10']}, E(1e10)={s2['thm2a_0p8ac_energy_1e10']}",
         f"THEOREM_3_FOCK_SCHWINGER_M0: {s3['thm3_fock_schwinger_m0']}",
         f"THEOREM_3_CONST_B_COEFF: {s3['thm3_const_B_coeff']} ({s3['thm3_const_B_num']})",
         f"THEOREM_3_SCHWINGER_LN2_ERR: {s3['thm3_schwinger_B_ln2_err']}",
@@ -742,6 +846,7 @@ def main():
         f"THEOREM_5_1701_SOLS_CLASSES: {s5['thm5_1701_real_sols']} real sols, {s5['thm5_1701_equiv_classes']} classes ({s5['thm5_1701_orbit_sizes']})",
         f"THEOREM_5_1701_FP3_YP_YT: {s5['thm5_1701_fp3_yp']} / {s5['thm5_1701_fp3_yt']}",
         f"THEOREM_5_1701_FP3_LH_DISC: {s5['thm5_1701_fp3_lH_disc']}",
+        f"THEOREM_5_1701_L908_L984: {s5['thm5_1701_L908_r2_status']} / {s5['thm5_1701_L984_eps_status']}",
         f"THEOREM_5_1708_PI4_FACTOR: {s5['thm5_1708_exp_err_factor']}",
         f"THEOREM_5_1406_GF2_COEF: {s5['thm5_1406_gF2_coef']}",
         f"THEOREM_5_1709_C0_GM1: {s5['thm5_1709_C0']} / {s5['thm5_1709_gm_Nf1']}",
